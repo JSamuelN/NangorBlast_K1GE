@@ -3,43 +3,83 @@
  * Nama : Tristan Anthony Wijaya
  */
 package nangorblast.config;
+
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import nangorblast.model.map.TileType;
 import nangorblast.util.Position;
 
+/** Blueprint map immutable. Isi sel runtime dibuat dari blueprint setiap sesi. */
 public record MapData(List<String> rows) {
-    public MapData { rows = List.copyOf(Objects.requireNonNull(rows)); }
-    public int height() { return rows.size(); }
-    public int width() { return rows.isEmpty() ? 0 : rows.get(0).length(); }
-    public boolean contains(Position p) {
-        return p != null && p.row() >= 0 && p.row() < height() && p.col() >= 0 && p.col() < rows.get(p.row()).length();
+    public MapData {
+        rows = List.copyOf(rows);
     }
-    public char symbolAt(Position p) { return rows.get(p.row()).charAt(p.col()); }
+
+    public int height() {
+        return rows.size();
+    }
+
+    public int width() {
+        return rows.isEmpty() ? 0 : rows.get(0).length();
+    }
+
+    public boolean contains(Position position) {
+        return position != null && position.row() >= 0 && position.row() < height()
+                && position.col() >= 0 && position.col() < rows.get(position.row()).length();
+    }
+
+    public char symbolAt(Position position) {
+        return rows.get(position.row()).charAt(position.col());
+    }
+
     public TileType[][] tiles() {
-        TileType[][] result = new TileType[height()][];
-        for (int r = 0; r < height(); r++) {
-            result[r] = new TileType[rows.get(r).length()];
-            for (int c = 0; c < result[r].length; c++) result[r][c] = TileType.fromSymbol(rows.get(r).charAt(c));
+        TileType[][] terrain = new TileType[height()][];
+        for (int row = 0; row < height(); row++) {
+            String line = rows.get(row);
+            terrain[row] = new TileType[line.length()];
+            for (int col = 0; col < line.length(); col++) {
+                terrain[row][col] = TileType.fromSymbol(line.charAt(col));
+            }
         }
-        return result;
+        return terrain;
     }
+
     public List<Position> positionsOf(char symbol) {
-        List<Position> result = new ArrayList<>();
-        for (int r = 0; r < height(); r++)
-            for (int c = 0; c < rows.get(r).length(); c++)
-                if (rows.get(r).charAt(c) == symbol) result.add(new Position(r, c));
-        return List.copyOf(result);
+        List<Position> positions = new ArrayList<>();
+        for (int row = 0; row < height(); row++) {
+            String line = rows.get(row);
+            for (int col = line.indexOf(symbol); col >= 0; col = line.indexOf(symbol, col + 1)) {
+                positions.add(new Position(row, col));
+            }
+        }
+        return List.copyOf(positions);
     }
+
+    public Position playerSpawn() {
+        return single('P');
+    }
+
+    public List<Position> enemySpawns() {
+        return positionsOf('E');
+    }
+
+    public Position bossSpawn() {
+        return single('B');
+    }
+
+    public Position exit() {
+        return single('X');
+    }
+
+    public List<Position> destructibleBlocks() {
+        return positionsOf('D');
+    }
+
     private Position single(char symbol) {
         List<Position> positions = positionsOf(symbol);
-        if (positions.size() != 1) throw new IllegalStateException("Map belum valid: " + symbol);
+        if (positions.size() != 1) {
+            throw new IllegalStateException("Map harus memiliki tepat satu " + symbol);
+        }
         return positions.get(0);
     }
-    public Position playerSpawn() { return single('P'); }
-    public List<Position> enemySpawns() { return positionsOf('E'); }
-    public Position bossSpawn() { return single('B'); }
-    public Position exit() { return single('X'); }
-    public List<Position> destructibleBlocks() { return positionsOf('D'); }
 }
