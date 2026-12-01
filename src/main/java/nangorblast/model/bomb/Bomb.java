@@ -4,8 +4,9 @@
  */
 package nangorblast.model.bomb;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
-import java.util.function.Consumer;
 
 import nangorblast.core.Updatable;
 import nangorblast.model.entity.Player;
@@ -14,9 +15,9 @@ import nangorblast.util.Position;
 /**
  * Induk jenis bomb (F02).
  *
- * <p>Bomb tidak tahu cara membuat Explosion: setiap kali meledak, bomb memanggil
- * {@link #setExplosionListener(Consumer) listener} tepat satu kali. Modul F03 memasang
- * listener tersebut lewat {@link BombManager}.
+ * <p>Bomb tidak tahu cara membuat Explosion: setiap kali meledak, bomb memberi tahu
+ * {@link BombObserver} yang terdaftar tepat satu kali. Modul F03 mendaftarkan
+ * pengamatnya lewat {@link BombManager}.
  *
  * <p>Fuse berjalan memakai delta waktu game, sehingga ikut berhenti saat game di-pause.
  */
@@ -45,7 +46,7 @@ public abstract class Bomb implements Updatable {
     private double fuseTime;
     private boolean active = true;
     private boolean exploded;
-    private Consumer<Bomb> explosionListener = bomb -> { };
+    private final List<BombObserver> observers = new ArrayList<>();
 
     protected Bomb(Position position, Player owner, BombType type, int blastRange, double fuseTime) {
         this.position = Objects.requireNonNull(position);
@@ -82,15 +83,22 @@ public abstract class Bomb implements Updatable {
         exploded = true;
         active = false;
         fuseTime = 0.0;
-        explosionListener.accept(this);
+        for (BombObserver observer : List.copyOf(observers)) {
+            observer.onBombExploded(this);
+        }
     }
 
     /**
-     * Memasang aksi yang dijalankan sekali saat bomb meledak. Dipakai F03 untuk
-     * menghitung area Explosion dan F02 untuk mengembalikan kapasitas player.
+     * Mendaftarkan pengamat ledakan. Urutan pemanggilan mengikuti urutan pendaftaran,
+     * sehingga {@link BombManager} bisa melepas bomb dan mengembalikan kapasitas
+     * sebelum pengamat F03 menghitung area Explosion.
      */
-    public final void setExplosionListener(Consumer<Bomb> listener) {
-        explosionListener = Objects.requireNonNull(listener);
+    public final void addObserver(BombObserver observer) {
+        observers.add(Objects.requireNonNull(observer));
+    }
+
+    public final void removeObserver(BombObserver observer) {
+        observers.remove(observer);
     }
 
     /** Remote Bomb menunggu perintah DETONATE, bukan fuse (F02.2.3). */

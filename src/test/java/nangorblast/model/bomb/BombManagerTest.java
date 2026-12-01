@@ -129,7 +129,7 @@ class BombManagerTest {
     void listenerDipanggilSekaliSaatBombMeledak() {
         Player player = new Player(SPAWN);
         List<Bomb> exploded = new ArrayList<>();
-        manager.setExplosionListener(exploded::add);
+        manager.addExplosionObserver(exploded::add);
         manager.placeBomb(player);
         Bomb bomb = field.getBombs().get(0);
 
@@ -137,6 +137,19 @@ class BombManagerTest {
         bomb.trigger();
 
         assertEquals(List.of(bomb), exploded);
+    }
+
+    @Test
+    void pengamatLedakanMelihatBombYangSudahDilepas() {
+        Player player = new Player(SPAWN);
+        List<String> state = new ArrayList<>();
+        manager.addExplosionObserver(bomb -> state.add(
+                field.getBombs().contains(bomb) + "/" + player.getActiveBombs()));
+        manager.placeBomb(player);
+
+        field.getBombs().get(0).trigger();
+
+        assertEquals(List.of("false/0"), state);
     }
 
     /** Map palsu untuk pengujian, meniru kontrak GameMap (F00/F07). */

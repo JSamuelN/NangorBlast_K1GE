@@ -77,7 +77,7 @@ class BombTest {
     void bombHanyaMenghasilkanSatuLedakan() {
         AtomicInteger explosions = new AtomicInteger();
         Bomb bomb = new NormalBomb(POSITION, player(), 1);
-        bomb.setExplosionListener(ignored -> explosions.incrementAndGet());
+        bomb.addObserver(ignored -> explosions.incrementAndGet());
 
         bomb.update(3_000);
         bomb.trigger();
