@@ -19,6 +19,7 @@ import nangorblast.model.block.Block;
 import nangorblast.model.block.DestructibleBlock;
 import nangorblast.model.block.IndestructibleBlock;
 import nangorblast.model.bomb.Bomb;
+import nangorblast.model.bomb.BombField;
 import nangorblast.model.bomb.Explosion;
 import nangorblast.model.bomb.PumpedBomb;
 import nangorblast.model.bomb.RemoteBomb;
@@ -33,7 +34,7 @@ import nangorblast.util.Grid;
 import nangorblast.util.Position;
 
 /** Runtime satu sesi White Glacier. Mutasi dilakukan di game-loop. */
-public final class GameMap {
+public final class GameMap implements BombField {
     private final MapData blueprint;
     private final Grid<Tile> tiles;
     private final Player player;

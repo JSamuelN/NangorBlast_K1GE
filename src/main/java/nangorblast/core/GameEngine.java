@@ -21,6 +21,7 @@ import java.util.function.UnaryOperator;
 import java.util.random.RandomGenerator;
 import nangorblast.config.MapData;
 import nangorblast.config.MapLoader;
+import nangorblast.model.bomb.BombManager;
 import nangorblast.model.bomb.BombType;
 import nangorblast.model.entity.Player;
 import nangorblast.model.map.GameMap;
@@ -54,6 +55,7 @@ public final class GameEngine {
     private Player player;
     private IceMovement movement;
     private BombHandler bombHandler;
+    private BombManager bombManager;
     private Predicate<Position> walkable;
     private Supplier<List<String>> mapRenderer;
     private BooleanSupplier winCondition;
@@ -114,6 +116,8 @@ public final class GameEngine {
             mapData = data;
             map = freshMap;
             player = map.getPlayer();
+            bombManager = new BombManager(freshMap);
+            bombHandler = bombManager;
             movement = new IceMovement(map, player, this::onPlayerEntered);
             score.reset();
             timer.reset();
