@@ -1,0 +1,28 @@
+/*
+ * NIM  : 18225097
+ * Nama : Fayza Kamilia
+ */
+package nangorblast.core;
+
+import java.util.List;
+import java.util.Objects;
+import nangorblast.model.bomb.BombType;
+
+/** Data immutable untuk View (F09.5). */
+public record GameSnapshot(
+        GameState state,
+        int lives,
+        int score,
+        int secondsLeft,
+        BombType selectedBomb,
+        boolean remoteUnlocked,
+        List<String> map,
+        String message) {
+
+    public GameSnapshot {
+        Objects.requireNonNull(state);
+        Objects.requireNonNull(selectedBomb);
+        map = List.copyOf(map);
+        message = message == null ? "" : message;
+    }
+}
