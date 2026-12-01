@@ -106,6 +106,14 @@ public final class GameMap {
         return List.copyOf(explosions.keySet());
     }
 
+    public int height() {
+        return blueprint.height();
+    }
+
+    public int width() {
+        return blueprint.width();
+    }
+
     public PowerUpService getPowerUps() {
         return powerUps;
     }
