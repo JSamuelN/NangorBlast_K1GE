@@ -1,6 +1,6 @@
 /*
- * NIM  :
- * Nama :
+ * NIM  : 18225117
+ * Nama : Omerio Orlando Manalu
  */
 package nangorblast.model.bomb;
 
