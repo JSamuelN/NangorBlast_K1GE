@@ -21,6 +21,10 @@ public class CliView implements View {
         if (snapshot.state() != nangorblast.core.GameState.PLAYING) {
             System.out.println(snapshot.state());
         }
+        if (snapshot.state() == nangorblast.core.GameState.WIN
+                || snapshot.state() == nangorblast.core.GameState.LOSE) {
+            System.out.printf("Score akhir: %d%n", snapshot.score());
+        }
         if (!snapshot.message().isBlank()) {
             System.out.println(snapshot.message());
         }
